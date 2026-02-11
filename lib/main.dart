@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:tomoboshi/features/auth/presentation/screens/login_screen.dart';
+import 'package:tomoboshi/features/splash/presentation/screens/splash_screen.dart';
 import 'package:tomoboshi/main_tab_screen.dart';
 
 void main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  WidgetsFlutterBinding.ensureInitialized();
 
   // Load environment variables
   try {
@@ -19,9 +19,6 @@ void main() async {
   // Initialize Mapbox
   String token = dotenv.env['MAPBOX_SECRET_TOKEN'] ?? '';
   MapboxOptions.setAccessToken(token);
-
-  // TODO: Add auth check here
-  // For now, we always start at login
 
   runApp(const MyApp());
 }
@@ -36,9 +33,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
+        textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
       ),
-      initialRoute: '/login',
+      initialRoute: '/splash', // TODO: Change back to '/splash' for production
       routes: {
+        '/splash': (context) => const SplashScreen(),
         '/login': (context) => const LoginScreen(),
         '/main': (context) => const MainTabScreen(),
       },

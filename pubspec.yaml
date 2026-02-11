@@ -31,11 +31,13 @@ dependencies:
   flutter:
     sdk: flutter
 
-  flutter_native_splash: ^2.4.0
   cupertino_icons: ^1.0.8
   flutter_dotenv: ^6.0.0
   mapbox_maps_flutter: ^2.5.0
   location: ^5.0.3
+  google_fonts: ^6.1.0
+  http: ^1.2.0
+
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +67,19 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
   - assets/tomoboshi_logo.png
+  - assets/splash_background.png
+  - assets/brand_footer.png
+  - assets/brand_header.png
+  - assets/apple.png
+  - assets/facebook.png
+  - assets/google.png
+  - assets/Adventures Active.png
+  - assets/Adventures Inactive.png
+  - assets/Map Active.png
+  - assets/Map Inactive.png
+  - assets/Profile Active.png
+  - assets/Profile Inactive.png
+  - assets/adventure_header.png
   - .env
   
 
@@ -93,16 +108,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-flutter_native_splash:
-  # color: "#F5C542"
-  background_image: assets/splash_background.png
-  image: assets/tomoboshi_logo.png
-  android: true
-  ios: true
-  web: true
-  fullscreen: true
 
-  android_12:
-    image: assets/tomoboshi_logo.png
-    # color: "#F5C542"
-    background_image: assets/splash_background.png

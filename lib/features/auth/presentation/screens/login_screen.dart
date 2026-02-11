@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,8 +16,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    // Remove the native splash screen when login screen is ready
-    FlutterNativeSplash.remove();
   }
 
   @override
@@ -39,277 +36,252 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 60),
-                // Title
-                const Text(
-                  'Login to your\naccount',
-                  style: TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                // Email Field
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    hintText: 'Email Address',
-                    hintStyle: TextStyle(color: Colors.grey[400]),
-                    prefixIcon: Icon(
-                      Icons.email_outlined,
-                      color: Colors.grey[400],
-                    ),
-                    border: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.cyan, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-                // Password Field
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    hintText: 'Password',
-                    hintStyle: TextStyle(color: Colors.grey[400]),
-                    prefixIcon: Icon(
-                      Icons.lock_outline,
-                      color: Colors.grey[400],
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                        color: Colors.grey[400],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 57),
+                    // Title
+                    const Text(
+                      'Login to your\naccount',
+                      style: TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        height: 1.1,
                       ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
+                    ),
+                    const SizedBox(height: 18),
+                    // Email Field
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        hintText: 'Email Address',
+                        contentPadding: const EdgeInsets.only(top: 15, left: 0),
+                        hintStyle: const TextStyle(
+                          fontSize: 16,
+                          color: Color(0xFFA6A6A6),
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.email_outlined,
+                          color: Color(0xFFA6A6A6),
+                        ),
+                        border: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFA6A6A6)),
+                        ),
+                        enabledBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFA6A6A6)),
+                        ),
+                        focusedBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.cyan, width: 2),
+                        ),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your email';
+                        }
+                        if (!value.contains('@')) {
+                          return 'Please enter a valid email';
+                        }
+                        return null;
                       },
                     ),
-                    border: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.grey[300]!),
-                    ),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.cyan, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 8),
-                // Forgot Password
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      // TODO: Handle forgot password
-                    },
-                    child: const Text(
-                      'Forgot password',
-                      style: TextStyle(color: Colors.cyan, fontSize: 14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Login Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _handleLogin,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE6B74E),
-                      foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                    const SizedBox(height: 12),
+                    // Password Field
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      decoration: InputDecoration(
+                        hintText: 'Password',
+                        contentPadding: const EdgeInsets.only(top: 15, left: 0),
+                        hintStyle: const TextStyle(
+                          fontSize: 16,
+                          color: Color(0xFFA6A6A6),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.lock_outline,
+                          color: Colors.grey[400],
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: Colors.grey[400],
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
+                        border: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFA6A6A6)),
+                        ),
+                        enabledBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFA6A6A6)),
+                        ),
+                        focusedBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.cyan, width: 2),
+                        ),
                       ),
-                      elevation: 0,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your password';
+                        }
+                        if (value.length < 6) {
+                          return 'Password must be at least 6 characters';
+                        }
+                        return null;
+                      },
                     ),
-                    child: const Text(
-                      'Login',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                // Or Divider
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: Colors.grey[300])),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'Or',
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: Colors.grey[300])),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                // Social Login Buttons
-                _buildSocialButton(
-                  'Login with google',
-                  'assets/google_icon.png', // You'll need to add this asset
-                  () {
-                    // TODO: Handle Google login
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildSocialButton(
-                  'Login with Facebook',
-                  'assets/facebook_icon.png', // You'll need to add this asset
-                  () {
-                    // TODO: Handle Facebook login
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildSocialButton(
-                  'Login with Apple',
-                  'assets/apple_icon.png', // You'll need to add this asset
-                  () {
-                    // TODO: Handle Apple login
-                  },
-                ),
-                const SizedBox(height: 32),
-                // Sign Up Link
-                Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          // TODO: Navigate to sign up
+                    const SizedBox(height: 0),
+                    // Forgot Password
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          // TODO: Handle forgot password
                         },
                         child: const Text(
-                          'Create an account',
+                          'Forgot password',
                           style: TextStyle(
-                            color: Colors.cyan,
+                            color: Color(0xFF02B2BB),
                             fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Login Button
+                    SizedBox(
+                      width: 331,
+                      height: 45,
+                      child: ElevatedButton(
+                        onPressed: _handleLogin,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF5C542),
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: const Text(
+                          'Login',
+                          style: TextStyle(
+                            fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 40),
-                // Tomoboshi Branding
-                Center(
-                  child: Container(
-                    width: MediaQuery.of(context).size.width * 0.9,
-                    height: 180,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE6B74E),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(200),
-                        topRight: Radius.circular(200),
-                      ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    const SizedBox(height: 16),
+                    // Or Divider
+                    Row(
                       children: [
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'TOM',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                                letterSpacing: 2,
-                              ),
+                        Expanded(child: Divider(color: Colors.grey[600])),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'Or',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey[600],
                             ),
-                            Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              width: 32,
-                              height: 32,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black26,
-                              ),
-                              child: const Icon(
-                                Icons.explore,
-                                color: Colors.black,
-                                size: 20,
-                              ),
-                            ),
-                            const Text(
-                              'BOSHI',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                                letterSpacing: 2,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Explore, capture and complete.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w500,
                           ),
                         ),
+                        Expanded(child: Divider(color: Colors.grey[600])),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    // Social Login Buttons
+                    _buildSocialButton(
+                      'Login with google',
+                      'assets/google.png',
+                      () {
+                        // TODO: Handle Google login
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    _buildSocialButton(
+                      'Login with Facebook',
+                      'assets/facebook.png',
+                      () {
+                        // TODO: Handle Facebook login
+                      },
+                    ),
+                    // if (!Platform.isAndroid) ...[
+                    const SizedBox(height: 8),
+                    _buildSocialButton(
+                      'Login with Apple',
+                      'assets/apple.png',
+                      () {
+                        // TODO: Handle Apple login
+                      },
+                    ),
+                    // ],
+                    const SizedBox(height: 16),
+                    // Sign Up Link
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Don't have an account? ",
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 15,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              // TODO: Navigate to sign up
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.only(bottom: 0),
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: Color(0xFF02B2BB),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                              child: const Text(
+                                'Create an account',
+                                style: TextStyle(
+                                  color: Color(0xFF02B2BB),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 20),
-              ],
+              ),
             ),
-          ),
+            const Spacer(),
+            // Tomoboshi Branding - Stuck to bottom
+            Image.asset(
+              'assets/brand_footer.png',
+              width: double.infinity,
+              fit: BoxFit.contain,
+            ),
+          ],
         ),
       ),
     );
@@ -317,8 +289,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildSocialButton(String text, String iconPath, VoidCallback onTap) {
     return SizedBox(
-      width: double.infinity,
-      height: 56,
+      width: 331,
+      height: 45,
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
@@ -330,16 +302,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Using icon placeholders since assets may not exist
-            Icon(
-              text.contains('google')
-                  ? Icons.g_mobiledata
-                  : text.contains('Facebook')
-                  ? Icons.facebook
-                  : Icons.apple,
-              size: 24,
-              color: Colors.black,
-            ),
+            Image.asset(iconPath, width: 24, height: 24),
             const SizedBox(width: 12),
             Text(
               text,

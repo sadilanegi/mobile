@@ -36,18 +36,69 @@ class _MainTabScreenState extends State<MainTabScreen> {
       //   backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       // ),
       body: IndexedStack(index: _selectedIndex, children: _screens),
-      bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore),
-            label: 'Adventures',
+      bottomNavigationBar: Theme(
+        data: Theme.of(context).copyWith(
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+        ),
+        child: BottomNavigationBar(
+          items: <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Image.asset(
+                'assets/Adventures Inactive.png',
+                width: 28,
+                height: 28,
+              ),
+              activeIcon: Image.asset(
+                'assets/Adventures Active.png',
+                width: 28,
+                height: 28,
+              ),
+              label: 'Adventures',
+            ),
+            BottomNavigationBarItem(
+              icon: Image.asset(
+                'assets/Map Inactive.png',
+                width: 28,
+                height: 28,
+              ),
+              activeIcon: Image.asset(
+                'assets/Map Active.png',
+                width: 28,
+                height: 28,
+              ),
+              label: 'Maps',
+            ),
+            BottomNavigationBarItem(
+              icon: Image.asset(
+                'assets/Profile Inactive.png',
+                width: 28,
+                height: 28,
+              ),
+              activeIcon: Image.asset(
+                'assets/Profile Active.png',
+                width: 28,
+                height: 28,
+              ),
+              label: 'Profile',
+            ),
+          ],
+          currentIndex: _selectedIndex,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: const Color(0xFFF5C542),
+          selectedItemColor: const Color(0xFF000000),
+          unselectedItemColor: const Color(0xFF000000),
+          selectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Maps'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-        ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: Colors.deepPurple,
-        onTap: _onItemTapped,
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+          enableFeedback: true,
+          onTap: _onItemTapped,
+        ),
       ),
     );
   }
