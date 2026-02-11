@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tomoboshi/features/auth/presentation/providers/auth_provider.dart';
 import 'package:tomoboshi/features/auth/presentation/screens/login_screen.dart';
 import 'package:tomoboshi/features/splash/presentation/screens/splash_screen.dart';
 import 'package:tomoboshi/main_tab_screen.dart';
@@ -17,10 +19,20 @@ void main() async {
   }
 
   // Initialize Mapbox
-  String token = dotenv.env['MAPBOX_SECRET_TOKEN'] ?? '';
-  MapboxOptions.setAccessToken(token);
+  // String token = dotenv.env['MAPBOX_SECRET_TOKEN'] ?? '';
+  // MapboxOptions.setAccessToken(token);
 
-  runApp(const MyApp());
+  // Initialize SharedPreferences
+  final sharedPreferences = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

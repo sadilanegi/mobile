@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="mapbox_access_token" translatable="false">pk.eyJ1IjoidG9tb2Jvc2hpIiwiYSI6ImNtamF4czQ1bjAwamEza3B0amt3dTkxNzkifQ.I-2a9aE716zpMk_ktK7YIw</string>
+</resources>

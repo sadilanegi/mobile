@@ -1,21 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tomoboshi/features/auth/presentation/providers/auth_provider.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
+    // Load last login email if exists
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final lastEmail = ref.read(authProvider.notifier).getLastLoginEmail();
+      if (lastEmail != null) {
+        _emailController.text = lastEmail;
+      }
+    });
   }
 
   @override
@@ -25,15 +35,35 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
+    // Hide keyboard
+    FocusScope.of(context).unfocus();
+
     if (_formKey.currentState!.validate()) {
-      // Navigate to main tab screen
-      Navigator.of(context).pushReplacementNamed('/main');
+      setState(() => _isLoading = true);
+
+      final success = await ref
+          .read(authProvider.notifier)
+          .login(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+
+      setState(() => _isLoading = false);
+
+      if (mounted) {
+        if (success) {
+          // Navigate to main tab screen
+          Navigator.of(context).pushReplacementNamed('/main');
+        }
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider);
+
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: false,
@@ -63,6 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
+                      cursorColor: const Color(0xFF02B2BB),
                       decoration: InputDecoration(
                         hintText: 'Email Address',
                         contentPadding: const EdgeInsets.only(top: 15, left: 0),
@@ -81,7 +112,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderSide: BorderSide(color: Color(0xFFA6A6A6)),
                         ),
                         focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.cyan, width: 2),
+                          borderSide: BorderSide(
+                            color: Color(0xFF02B2BB),
+                            width: 2,
+                          ),
                         ),
                       ),
                       validator: (value) {
@@ -99,6 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
+                      cursorColor: const Color(0xFF02B2BB),
                       decoration: InputDecoration(
                         hintText: 'Password',
                         contentPadding: const EdgeInsets.only(top: 15, left: 0),
@@ -130,7 +165,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderSide: BorderSide(color: Color(0xFFA6A6A6)),
                         ),
                         focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.cyan, width: 2),
+                          borderSide: BorderSide(
+                            color: Color(0xFF02B2BB),
+                            width: 2,
+                          ),
                         ),
                       ),
                       validator: (value) {
@@ -143,6 +181,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
+
+                    // Error Message
+                    if (authState.errorMessage != null)
+                      _buildErrorMessage(authState.errorMessage!),
+
                     const SizedBox(height: 0),
                     // Forgot Password
                     Align(
@@ -166,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: 331,
                       height: 45,
                       child: ElevatedButton(
-                        onPressed: _handleLogin,
+                        onPressed: _isLoading ? null : _handleLogin,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFF5C542),
                           foregroundColor: Colors.black,
@@ -174,14 +217,28 @@ class _LoginScreenState extends State<LoginScreen> {
                             borderRadius: BorderRadius.circular(30),
                           ),
                           elevation: 0,
+                          disabledBackgroundColor: const Color(
+                            0xFFF5C542,
+                          ).withOpacity(0.6),
                         ),
-                        child: const Text(
-                          'Login',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.black,
+                                  ),
+                                ),
+                              )
+                            : const Text(
+                                'Login',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -283,6 +340,52 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildErrorMessage(String message) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFF8282), // Pinkish red
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.red),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.amber,
+            size: 28,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                children: [
+                  const TextSpan(
+                    text: 'ERROR: ',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: message,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

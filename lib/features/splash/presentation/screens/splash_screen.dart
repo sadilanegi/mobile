@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// TODO: Uncomment when re-enabling navigation
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tomoboshi/features/auth/presentation/providers/auth_provider.dart';
 import 'package:tomoboshi/features/auth/presentation/screens/login_screen.dart';
+import 'package:tomoboshi/main_tab_screen.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  bool _hasNavigated = false;
 
   @override
   void initState() {
@@ -28,8 +31,6 @@ class _SplashScreenState extends State<SplashScreen>
         statusBarIconBrightness: Brightness.dark,
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarIconBrightness: Brightness.dark,
-        systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarContrastEnforced: false,
       ),
     );
 
@@ -38,30 +39,37 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
-      ),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
-      ),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
     _controller.forward();
 
-    // TODO: DEVELOPMENT MODE - Navigation disabled to test splash screen
-    // Uncomment the code below when ready to enable auto-navigation
-    // Navigate to login screen after 2 seconds
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
+    // Check auth status and navigate after animation
+    Future.delayed(const Duration(seconds: 2), () async {
+      if (!mounted) return;
+
+      try {
+        // Check authentication status
+        await ref.read(authProvider.notifier).checkAuthStatus();
+
+        if (mounted) {
+          _navigateBasedOnAuthStatus();
+        }
+      } catch (e) {
+        // Log error and navigate to login screen
+        print('Error during auth check: $e');
+        if (mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const LoginScreen()),
+          );
+        }
       }
     });
   }
@@ -72,8 +80,32 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
+  void _navigateBasedOnAuthStatus() {
+    if (_hasNavigated) return;
+
+    _hasNavigated = true;
+    final authState = ref.read(authProvider);
+
+    // Navigate based on authentication status
+    if (authState.isAuthenticated) {
+      // User is logged in, go to main screen
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainTabScreen()),
+      );
+    } else {
+      // User is not logged in, go to login screen
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return _buildSplashContent(context);
+  }
+
+  Widget _buildSplashContent(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
